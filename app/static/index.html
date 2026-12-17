@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agente SERCOP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/styles.css?v=4">
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+</head>
+<body>
+<!-- Íconos (trazos estilo Lucide, ISC) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.5"/><path d="m20.5 20.5-4.2-4.2"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.4L19 10l-5.2 1.7L12 17l-1.8-5.3L5 10l5.2-1.6z"/><path d="M19 15l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M8 17v-6"/><path d="M13 17V7"/><path d="M18 17v-9"/></symbol>
+    <symbol id="i-trend" viewBox="0 0 24 24"><path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></symbol>
+    <symbol id="i-building" viewBox="0 0 24 24"><rect x="4" y="2.5" width="16" height="19" rx="2"/><path d="M9 21.5v-4h6v4M8.5 6.5h.01M12 6.5h.01M15.5 6.5h.01M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01M8.5 14h.01M12 14h.01M15.5 14h.01"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></symbol>
+    <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></symbol>
+    <symbol id="i-coins" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M15.5 8.5H10.8a2.3 2.3 0 0 0 0 4.6h2.4a2.3 2.3 0 0 1 0 4.6H8.5M12 6v1.5M12 17.7v1.3"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.7z"/><path d="M3.3 7 12 12l8.7-5M12 22V12"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></symbol>
+    <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 3v18M7 21h10M5 7h14M5 7l-3 7a3.5 3.5 0 0 0 6 0zM19 7l-3 7a3.5 3.5 0 0 0 6 0z"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="17" rx="2"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+    <symbol id="i-incognito" viewBox="0 0 24 24"><path d="M2 11h20M5 11l1.5-6.5a1 1 0 0 1 1.3-.7L12 5l4.2-1.2a1 1 0 0 1 1.3.7L19 11"/><circle cx="7" cy="17" r="3"/><circle cx="17" cy="17" r="3"/><path d="M10 17a2 2 0 0 1 4 0"/></symbol>
+    <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+  </defs>
+</svg>
+
+<header class="barra">
+  <a class="marca" data-ir="agente">
+    <span class="logo" aria-hidden="true">AR</span>
+    <span>Agente SERCOP, <b>Ecuador</b></span>
+  </a>
+  <nav id="tabs">
+    <button data-tab="agente" class="activo"><svg class="ic"><use href="#i-spark"/></svg><span>Agente</span></button>
+    <button data-tab="dashboard"><svg class="ic"><use href="#i-chart"/></svg><span>Dashboard</span></button>
+    <button data-tab="buscador"><svg class="ic"><use href="#i-search"/></svg><span>Buscador</span></button>
+    <button data-tab="actores"><svg class="ic"><use href="#i-users"/></svg><span>Proveedores y entidades</span></button>
+    <button data-tab="sql"><svg class="ic"><use href="#i-db"/></svg><span>SQL</span></button>
+  </nav>
+  <form id="busq-global" class="busq-global" role="search">
+    <svg class="ic"><use href="#i-search"/></svg>
+    <input id="q-global" type="search" placeholder="Busca procesos…" aria-label="Buscar procesos">
+    <kbd>Ctrl K</kbd>
+  </form>
+  <div class="acciones">
+    <button id="btn-tema" class="icono" title="Cambiar tema"><svg class="ic"><use href="#i-moon"/></svg></button>
+    <button id="btn-ajustes" class="icono" title="Ajustes de DeepSeek"><svg class="ic"><use href="#i-sliders"/></svg></button>
+  </div>
+</header>
+
+<main>
+  <!-- ============ AGENTE ============ -->
+  <section id="tab-agente" class="tab activo">
+    <aside id="sesiones" class="sesiones">
+      <div class="ses-cab">
+        <button type="button" id="ses-nueva" class="ses-nueva"><svg class="ic"><use href="#i-plus"/></svg><span>Nueva conversación</span></button>
+        <button type="button" id="ses-plegar" class="icono sec" title="Ocultar historial"><svg class="ic"><use href="#i-panel"/></svg></button>
+      </div>
+      <button type="button" id="ses-incognito" class="sec ses-incognito" aria-pressed="false" title="Las conversaciones en incógnito no se guardan en el historial"><svg class="ic"><use href="#i-incognito"/></svg><span>Chat incógnito</span><span class="interruptor" aria-hidden="true"></span></button>
+      <label class="ses-buscar"><svg class="ic"><use href="#i-search"/></svg><input id="ses-filtro" type="search" placeholder="Buscar en el historial…" aria-label="Buscar conversaciones"></label>
+      <div id="ses-lista" class="ses-lista"></div>
+      <div class="ses-pie">
+        <button type="button" id="ses-borrar-todo" class="sec ses-peligro"><svg class="ic"><use href="#i-trash"/></svg><span>Borrar todo el historial</span></button>
+      </div>
+    </aside>
+    <div id="ses-velo" class="ses-velo"></div>
+    <div class="chat">
+      <div class="chat-barra">
+        <button type="button" id="ses-mostrar" class="icono sec" title="Mostrar historial"><svg class="ic"><use href="#i-panel"/></svg></button>
+        <span id="chat-titulo" class="chat-titulo"></span>
+        <span id="aviso-incognito" class="etq aviso-incognito" hidden><svg class="ic"><use href="#i-incognito"/></svg>Incógnito · esta conversación no se guardará</span>
+      </div>
+      <div id="mensajes" class="mensajes">
+        <div class="hero" id="bienvenida">
+         <div class="hero-split">
+          <div class="hero-izq">
+          <span class="eyebrow">Datos abiertos SERCOP · 2015 – 2026 · 100 % local</span>
+          <h1>Pregúntale a las <em>compras públicas</em> del Ecuador.</h1>
+          <p class="sub">Tu analista con IA: consulta millones de procesos, <b>compara precios</b>, encuentra proveedores y detecta <b>alertas</b> en segundos.</p>
+          <div id="hero-slot" class="hero-slot"></div>
+          <div class="marca-gigante" aria-hidden="true">sercop</div>
+          </div>
+          <div class="hero-der">
+          <div class="lista-cab"><span>Prueba con una pregunta</span><span>06 preguntas</span></div>
+          <div class="sugerencias">
+            <button data-q="¿Cuánto se adjudicó por año y tipo de proceso entre 2015 y 2025?"><span class="tile"><svg class="ic"><use href="#i-coins"/></svg></span><span><small>Gasto</small>¿Cuánto se adjudicó por año y tipo de proceso entre 2015 y 2025?</span></button>
+            <button data-q="Top 10 proveedores del Ministerio de Salud Pública en 2024"><span class="tile"><svg class="ic"><use href="#i-users"/></svg></span><span><small>Proveedores</small>Top 10 proveedores del Ministerio de Salud Pública en 2024</span></button>
+            <button data-q="Busca compras de medicamentos oncológicos y compara precios unitarios del sunitinib"><span class="tile"><svg class="ic"><use href="#i-scale"/></svg></span><span><small>Precios</small>Compara precios unitarios del sunitinib entre entidades</span></button>
+            <button data-q="¿Qué entidades tienen mayor porcentaje de subastas con un solo oferente en 2023?"><span class="tile"><svg class="ic"><use href="#i-trend"/></svg></span><span><small>Competencia</small>Entidades con más subastas de un solo oferente en 2023</span></button>
+            <button data-q="Grafica la evolución mensual del gasto en obras en Guayas"><span class="tile"><svg class="ic"><use href="#i-chart"/></svg></span><span><small>Gráficos</small>Grafica la evolución mensual del gasto en obras en Guayas</span></button>
+            <button data-q="Posibles casos de fraccionamiento: muchas menor cuantía del mismo objeto en una entidad y mes"><span class="tile"><svg class="ic"><use href="#i-alert"/></svg></span><span><small>Alertas</small>Posibles casos de fraccionamiento en menor cuantía</span></button>
+          </div>
+          </div>
+         </div>
+          <div class="banda"><h2 class="titulo-sec">El universo de datos</h2><div class="cifras" id="cifras"></div></div>
+        </div>
+      </div>
+      <div id="dock" class="dock">
+        <form id="form-chat" class="entrada">
+          <svg class="ic lead"><use href="#i-spark"/></svg>
+          <textarea id="pregunta" rows="1" placeholder="Pregunta lo que quieras sobre contratación pública…"></textarea>
+          <button type="button" id="btn-nuevo" class="icono sec" title="Nueva conversación"><svg class="ic"><use href="#i-plus"/></svg></button>
+          <button type="submit" id="btn-enviar" class="redondo" title="Enviar (Enter)"><svg class="ic"><use href="#i-arrow"/></svg></button>
+        </form>
+        <p class="nota">Enter para enviar · Shift+Enter para nueva línea · Las cifras provienen de tu base local del SERCOP</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ DASHBOARD ============ -->
+  <section id="tab-dashboard" class="tab">
+    <div class="cabecera">
+      <div><div class="indice"><span>Dashboard</span><span>01 / 04</span></div><h1>Panorama del <em>gasto público</em></h1><p class="sub">Haz clic en cualquier barra para filtrar todo el tablero.</p></div>
+    </div>
+    <div class="filtros caja" id="filtros-dash"></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="grid">
+      <div class="tarjeta ancha"><h3><span class="tile sm"><svg class="ic"><use href="#i-coins"/></svg></span>Monto adjudicado por año</h3><div class="graf" id="g-anio"></div></div>
+      <div class="tarjeta ancha"><h3><span class="tile sm"><svg class="ic"><use href="#i-calendar"/></svg></span>Procesos por mes</h3><div class="graf" id="g-mes"></div></div>
+      <div class="tarjeta"><h3><span class="tile sm"><svg class="ic"><use href="#i-file"/></svg></span>Monto por tipo de proceso</h3><div class="graf alto" id="g-tipo"></div></div>
+      <div class="tarjeta"><h3><span class="tile sm"><svg class="ic"><use href="#i-pin"/></svg></span>Monto por provincia de la entidad</h3><div class="graf alto" id="g-prov"></div></div>
+      <div class="tarjeta"><h3><span class="tile sm"><svg class="ic"><use href="#i-box"/></svg></span>Monto por categoría</h3><div class="graf" id="g-cat"></div></div>
+      <div class="tarjeta"><h3><span class="tile sm"><svg class="ic"><use href="#i-users"/></svg></span>Oferentes por proceso <small>procedimientos competitivos</small></h3><div class="graf" id="g-ofer"></div></div>
+      <div class="tarjeta ancha"><h3><span class="tile sm"><svg class="ic"><use href="#i-alert"/></svg></span>Procesos competitivos con un solo oferente <small>% por año</small></h3><div class="graf" id="g-unico"></div></div>
+      <div class="tarjeta"><h3><span class="tile sm"><svg class="ic"><use href="#i-building"/></svg></span>Top entidades contratantes</h3><div id="t-entidades"></div></div>
+      <div class="tarjeta"><h3><span class="tile sm"><svg class="ic"><use href="#i-users"/></svg></span>Top proveedores</h3><div id="t-proveedores"></div></div>
+    </div>
+  </section>
+
+  <!-- ============ BUSCADOR ============ -->
+  <section id="tab-buscador" class="tab">
+    <div class="cabecera centro">
+      <div class="indice"><span>Buscador</span><span>02 / 04</span></div>
+      <h1>Encuentra cualquier <em>proceso</em></h1>
+      <p class="sub">Por palabra, código, entidad, proveedor o ítem. Sin preocuparte por las tildes.</p>
+    </div>
+    <form id="form-buscar" class="buscador-grande">
+      <svg class="ic lead"><use href="#i-search"/></svg>
+      <input id="q" type="search" placeholder="Ej.: mantenimiento de vehículos, papel bond, SIE-GADMQ…">
+      <button type="submit" class="redondo" title="Buscar"><svg class="ic"><use href="#i-arrow"/></svg></button>
+    </form>
+    <div class="ejemplos" id="ejemplos-busq">
+      <span>Prueba:</span>
+      <button class="chip" data-ej="insulina">insulina</button>
+      <button class="chip" data-ej='"papel bond"'>"papel bond"</button>
+      <button class="chip" data-ej="vacuna OR biológico">vacuna OR biológico</button>
+      <button class="chip" data-ej="mantenimiento vehiculos -motos">mantenimiento vehículos -motos</button>
+      <button class="chip" data-ej="asfalto">asfalto</button>
+    </div>
+    <div class="filtros caja" id="filtros-busq"></div>
+    <div class="resumen-busq" id="resumen-busq"></div>
+    <div class="busq-layout">
+      <aside id="facetas" class="facetas"></aside>
+      <div>
+        <div id="resultados"></div>
+        <div id="paginacion" class="paginacion"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ACTORES ============ -->
+  <section id="tab-actores" class="tab">
+    <div class="cabecera centro">
+      <div class="indice"><span>Proveedores y entidades</span><span>03 / 04</span></div>
+      <h1>Conoce a los <em>actores</em></h1>
+      <p class="sub">Historial, montos y relaciones de proveedores y entidades contratantes.</p>
+    </div>
+    <div class="segmento" id="seg-actor">
+      <button type="button" data-v="proveedor" class="activo"><svg class="ic"><use href="#i-users"/></svg>Proveedores</button>
+      <button type="button" data-v="entidad"><svg class="ic"><use href="#i-building"/></svg>Entidades</button>
+    </div>
+    <input type="hidden" id="tipo-actor" value="proveedor">
+    <form id="form-actores" class="buscador-grande">
+      <svg class="ic lead"><use href="#i-search"/></svg>
+      <input id="q-actor" type="search" placeholder="Nombre o RUC…">
+      <button type="submit" class="redondo" title="Buscar"><svg class="ic"><use href="#i-arrow"/></svg></button>
+    </form>
+    <div id="lista-actores"></div>
+  </section>
+
+  <!-- ============ SQL ============ -->
+  <section id="tab-sql" class="tab">
+    <div class="cabecera">
+      <div><div class="indice"><span>Consola SQL · solo lectura</span><span>04 / 04</span></div><h1>Consola <em>SQL</em></h1>
+      <p class="sub">Solo lectura sobre DuckDB. Tablas: <code>procesos</code>, <code>adjudicaciones</code>, <code>contratos</code>, <code>items</code>, <code>ofertas</code>, <code>proveedores</code>, <code>entidades</code>. Ctrl+Enter para ejecutar.</p></div>
+    </div>
+    <div class="caja editor">
+      <textarea id="sql-texto" class="sql" spellcheck="false">SELECT anio, tipo_proceso, count(*) AS procesos, round(sum(monto)/1e6, 2) AS millones_usd
+FROM procesos
+GROUP BY ALL
+ORDER BY anio, millones_usd DESC NULLS LAST
+LIMIT 100</textarea>
+      <div class="fila-botones"><button id="btn-sql"><svg class="ic"><use href="#i-play"/></svg>Ejecutar</button><button id="btn-sql-csv" class="sec"><svg class="ic"><use href="#i-download"/></svg>CSV</button><span id="sql-info"></span></div>
+    </div>
+    <div id="sql-res"></div>
+  </section>
+</main>
+
+<!-- Panel lateral de detalle -->
+<div id="velo" class="velo oculto"></div>
+<div id="panel" class="panel oculto">
+  <div class="panel-cab">
+    <button id="panel-atras" class="icono sec" title="Atrás"><svg class="ic"><use href="#i-back"/></svg></button>
+    <span id="panel-titulo"></span>
+    <button id="panel-cerrar" class="icono sec" title="Cerrar (Esc)"><svg class="ic"><use href="#i-x"/></svg></button>
+  </div>
+  <div id="panel-cuerpo" class="panel-cuerpo"></div>
+</div>
+
+<!-- Ajustes -->
+<dialog id="dlg-ajustes">
+  <form method="dialog" id="form-ajustes">
+    <span class="tile"><svg class="ic"><use href="#i-sliders"/></svg></span>
+    <h3>Conecta DeepSeek</h3>
+    <p class="ayuda">La API key se guarda solo en el archivo <code>.env</code> de tu computadora.</p>
+    <label>API key<input name="DEEPSEEK_API_KEY" type="password" placeholder="sk-…" autocomplete="off"></label>
+    <label>Modelo<input name="DEEPSEEK_MODEL" placeholder="deepseek-chat"></label>
+    <label>URL base<input name="DEEPSEEK_BASE_URL" placeholder="https://api.deepseek.com"></label>
+    <p id="estado-ajustes" class="estado"></p>
+    <div class="fila-botones fin"><button value="cancel" class="sec">Cerrar</button><button value="guardar">Guardar</button></div>
+  </form>
+</dialog>
+
+<script src="/static/app.js?v=4"></script>
+</body>
+</html>

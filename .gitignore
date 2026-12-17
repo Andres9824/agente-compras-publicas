@@ -1,0 +1,32 @@
+# --- Nunca subir datos ni secretos ---
+data/
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+*.duckdb
+*.csv
+*.xlsx
+*.xls
+*.zip
+*.p12
+*.pfx
+*.pem
+*.key
+.env
+.env.*
+!.env.example
+backups/
+*.parquet
+releases_*
+
+# Python / compilados
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+build/
+dist/
+*.spec
+*.exe
+*.log
